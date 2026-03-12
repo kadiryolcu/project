@@ -33,7 +33,6 @@ public static class ApplicationServiceRegistration
         TokenOptions tokenOptions
     )
     {
-        services.AddAutoMapper(Assembly.GetExecutingAssembly());
         services.AddMediatR(configuration =>
         {
             configuration.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());

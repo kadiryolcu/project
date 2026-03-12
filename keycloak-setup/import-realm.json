@@ -1,0 +1,298 @@
+{
+  // Keycloak realm import dosyası
+  // corporate-app realm'ini otomatik olarak oluşturur
+  "id": "corporate-app",
+  "realm": "corporate-app",
+  "displayName": "Corporate App",
+  "enabled": true,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": true,
+  "bruteForceProtected": false,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "refreshTokenMaxReuse": 0,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "offlineSessionMaxLifespanEnabled": false,
+  "clientSessionIdleTimeout": 0,
+  "clientSessionMaxLifespan": 0,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanUserAction": 300,
+  "actionTokenGeneratedByAdminLifespan": 43200,
+  "actionTokenGeneratedByUserLifespan": 300,
+  "oauth2DeviceCodeLifespan": 600,
+  "oauth2DevicePollingInterval": 5,
+  "enabledEventTypes": [],
+  "enabledEventStreams": [],
+  "adminEventsEnabled": false,
+  "adminEventsDetailsEnabled": false,
+  "identityProviders": [],
+  "identityProviderMappers": [],
+  "internationalizationEnabled": false,
+  "supportedLocales": [],
+  "browserSecurityHeaders": {
+    "contentSecurityPolicyReportOnly": false,
+    "xContentTypeOptions": "nosniff",
+    "xFrameOptions": "DENY",
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+    "referrerPolicy": "no-referrer",
+    "permissionsPolicy": ""
+  },
+  "browserFlow": false,
+  "registrationFlow": false,
+  "directGrantFlow": true,
+  "resetCredentialsFlow": false,
+  "clientScopes": [
+    "web_origins",
+    "roles",
+    "profile",
+    "email"
+  ],
+  "clients": [
+    {
+      // Backend client konfigürasyonu
+      "clientId": "corporate-app-backend",
+      "name": "corporate-app-backend",
+      "description": "Backend API client for Corporate App",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "backend-secret-key",
+      "redirectUris": [
+        "http://localhost:5278/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5278"
+      ],
+      "bearerOnly": true,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "saml.assertion.signature": "RSA_SHA256",
+        "saml.multivalued.attributes": "false",
+        "exclude.session.state.from.auth.response": "false",
+        "saml_force_name_id_format": "false",
+        "saml.server.signature": "false",
+        "saml.server.signature.keyinfo.ext": "false",
+        "include.client_id.in.assertion": "false",
+        "tls.client.certificate.bound_access_tokens": "false",
+        "saml.authnstatement": "false",
+        "display.on.consent.screen": "false",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationEnabled": false,
+      "defaultClientScopes": [
+        "web_origins",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    },
+    {
+      // Frontend client konfigürasyonu (gelecekte kullanılacak)
+      "clientId": "corporate-app-frontend",
+      "name": "corporate-app-frontend",
+      "description": "Frontend client for Corporate App",
+      "enabled": true,
+      "clientAuthenticatorType": "public",
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "saml.assertion.signature": "RSA_SHA256",
+        "saml.multivalued.attributes": "false",
+        "exclude.session.state.from.auth.response": "false",
+        "saml_force_name_id_format": "false",
+        "saml.server.signature": "false",
+        "saml.server.signature.keyinfo.ext": "false",
+        "include.client_id.in.assertion": "false",
+        "tls.client.certificate.bound_access_tokens": "false",
+        "saml.authnstatement": "false",
+        "display.on.consent.screen": "false",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationEnabled": false,
+      "defaultClientScopes": [
+        "web_origins",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    }
+  ],
+  "roles": [
+    {
+      // Admin rolü
+      "id": "admin",
+      "name": "admin",
+      "description": "Administrator role",
+      "composite": false,
+      "clientRole": false,
+      "containerId": "corporate-app"
+    },
+    {
+      // User rolü
+      "id": "user",
+      "name": "user", 
+      "description": "User role",
+      "composite": false,
+      "clientRole": false,
+      "containerId": "corporate-app"
+    },
+    {
+      // Manager rolü
+      "id": "manager",
+      "name": "manager",
+      "description": "Manager role",
+      "composite": false,
+      "clientRole": false,
+      "containerId": "corporate-app"
+    }
+  ],
+  "users": [
+    {
+      // Test admin kullanıcısı
+      "id": "admin-user",
+      "createdTimestamp": 1672531200000,
+      "username": "admin@corporate.com",
+      "enabled": true,
+      "totp": false,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "email": "admin@corporate.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Admin123!",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [],
+      "realmRoles": [
+        "admin"
+      ],
+      "clientRoles": [],
+      "attributes": {
+        "locale": "en"
+      }
+    },
+    {
+      // Test manager kullanıcısı
+      "id": "manager-user",
+      "createdTimestamp": 1672531200000,
+      "username": "manager@corporate.com",
+      "enabled": true,
+      "totp": false,
+      "emailVerified": true,
+      "firstName": "Manager",
+      "lastName": "User",
+      "email": "manager@corporate.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Manager123!",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [],
+      "realmRoles": [
+        "manager"
+      ],
+      "clientRoles": [],
+      "attributes": {
+        "locale": "en"
+      }
+    },
+    {
+      // Test normal kullanıcı
+      "id": "user-user",
+      "createdTimestamp": 1672531200000,
+      "username": "user@corporate.com",
+      "enabled": true,
+      "totp": false,
+      "emailVerified": true,
+      "firstName": "Regular",
+      "lastName": "User",
+      "email": "user@corporate.com",
+      "credentials": [
+        {
+          "type": "password",
+          " value": "User123!",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [],
+      "realmRoles": [
+        "user"
+      ],
+      "clientRoles": [],
+      "attributes": {
+        "locale": "en"
+      }
+    }
+  ],
+  "scopeMappings": [],
+  "clientScopeMappings": [],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProviderFactory": {
+      "providerId": "user-profile",
+      "subComponents": [],
+      "subConfig": {
+        "legacyUserProfileSupported": false
+      }
+    }
+  },
+  "internationalizationEnabled": false,
+  "eventsEnabled": false,
+  "adminEventsEnabled": false,
+  "authenticatorConfig": {
+    "recaptcha": {
+      "required": false,
+      "siteKey": "",
+      "secretKey": ""
+    }
+  }
+}

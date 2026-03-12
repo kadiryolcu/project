@@ -1,0 +1,90 @@
+# Basitleştirilmiş Docker Compose - Sadece temel servisler
+services:
+  # MSSQL Veritabanı Servisi
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: corporateapp-mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=CorporateApp123!
+    ports:
+      - "1433:1433"
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "CorporateApp123!", "-Q", "SELECT 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch Servisi
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: corporateapp-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana Servisi
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: corporateapp-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Keycloak Servisi
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0.5
+    container_name: corporateapp-keycloak
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin123
+      - KC_DB=dev-file
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    networks:
+      - corporate-network
+    command: start-dev --http-enabled=true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  mssql_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+  keycloak_data:
+    driver: local
+
+networks:
+  corporate-network:
+    driver: bridge

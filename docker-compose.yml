@@ -1,0 +1,134 @@
+# Docker Compose - Kurumsal .NET 8 WebAPI Sistemi
+# MSSQL + Keycloak + Elasticsearch + Kibana + Backend servislerini içerir
+version: '3.8'
+
+services:
+  # MSSQL Veritabanı Servisi
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: corporateapp-mssql
+    environment:
+      # MSSQL environment variable'ları - kullanıcı ve şifre ayarları
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=CorporateApp123!  # SA kullanıcısı şifresi
+      - MSSQL_PID=Professional
+    ports:
+      - "1433:1433"  # MSSQL portu
+    volumes:
+      - mssql_data:/var/opt/mssql/data  # Veritabanı verileri kalıcı olsun
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "CorporateApp123!", "-Q", "SELECT 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch Servisi
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: corporateapp-elasticsearch
+    environment:
+      # Elasticsearch environment variable'ları - bellek ve güvenlik ayarları
+      - discovery.type=single-node
+      - xpack.security.enabled=false  # Geliştirme için güvenlik kapalı
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"  # Bellek limiti
+    ports:
+      - "9200:9200"  # Elasticsearch HTTP portu
+      - "9300:9300"  # Elasticsearch transport portu
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data  # Elasticsearch verileri kalıcı olsun
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana Servisi
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: corporateapp-kibana
+    environment:
+      # Kibana environment variable'ları - Elasticsearch bağlantısı
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"  # Kibana web arayüz portu
+    depends_on:
+      - elasticsearch
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Keycloak Servisi
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.0
+    container_name: corporateapp-keycloak
+    environment:
+      # Keycloak environment variable'ları - admin kullanıcı ve veritabanı bağlantısı
+      - KEYCLOAK_ADMIN=admin  # Admin kullanıcı adı
+      - KEYCLOAK_ADMIN=admin123  # Admin şifresi
+      - KEYCLOAK_IMPORT=export  # Import modu
+    ports:
+      - "8080:8080"  # Keycloak web arayüz portu
+      - "8443:8443"  # Keycloak HTTPS portu
+    volumes:
+      - keycloak_data:/opt/keycloak/data  # Keycloak verileri kalıcı olsun
+    depends_on:
+      - mssql
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Backend .NET 8 WebAPI Servisi
+  backend:
+    build:
+      context: ./src/project/WebAPI  # Backend Dockerfile'inin bulunduğu dizin
+      dockerfile: Dockerfile
+    container_name: corporateapp-backend
+    environment:
+      # Backend environment variable'ları - servis bağlantıları
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=CorporateAppDb;User Id=sa;Password=CorporateApp123!;TrustServerCertificate=true;MultipleActiveResultSets=true;
+      - ElasticSearchConfig__ConnectionString=http://elasticsearch:9200
+      - Keycloak__Authority=http://keycloak:8080/realms/corporate-app
+      - Keycloak__Audience=account
+      - Keycloak__ClientId=corporate-app-backend
+      - Keycloak__RequireHttpsMetadata=false
+    ports:
+      - "5278:80"  # Backend API portu
+      - "5279:8080"  # Ek port (istenirse)
+    depends_on:
+      - mssql
+      - elasticsearch
+      - keycloak
+    networks:
+      - corporate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+# Volume'lar - verilerin kalıcı olması için
+volumes:
+  mssql_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+  keycloak_data:
+    driver: local
+
+# Network'ler - servislerin birbiriyle iletişimi için
+networks:
+  corporate-network:
+    driver: bridge
